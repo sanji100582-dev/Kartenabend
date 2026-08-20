@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Kartenabend</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@600;700&display=swap');
+
+:root{
+  --bg1: #eef1ff;
+  --bg2: #e7f8f1;
+  --surface: rgba(255,255,255,.7);
+  --surface-solid: #ffffff;
+  --surface-strong: rgba(255,255,255,.92);
+  --ink: #191b34;
+  --ink-soft: #666a92;
+  --ink-faint: #9497b8;
+  --accent: #5b5fef;
+  --accent-deep: #4247c9;
+  --accent-soft: #e7e7fd;
+  --coral: #ff5d73;
+  --mint: #16b892;
+  --line: rgba(25,27,52,.10);
+  /* legacy aliases so all existing class names keep working */
+  --felt: var(--bg1);
+  --felt-dark: var(--bg2);
+  --felt-light: var(--bg1);
+  --wood: var(--surface-solid);
+  --wood-dark: var(--surface-solid);
+  --cream: var(--ink);
+  --cream-dim: var(--ink-soft);
+  --gold: var(--accent);
+  --gold-bright: var(--accent);
+  --red: var(--coral);
+  --ink-soft-old: var(--ink-soft);
+  --radius: 18px;
+}
+
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:'Inter',sans-serif;
+  background:
+    radial-gradient(60% 40% at 15% 0%, #dfe4ff 0%, transparent 60%),
+    radial-gradient(55% 35% at 100% 15%, #d8f5ea 0%, transparent 55%),
+    linear-gradient(180deg, var(--bg1), var(--bg2) 60%, #f5f7ff 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow-x:hidden;
+}
+.app{
+  max-width:520px;
+  margin:0 auto;
+  width:100%;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding:22px 16px 28px;
+}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif; margin:0; letter-spacing:-.2px;}
+.brand{
+  text-align:center;
+  margin:4px 0 24px;
+}
+.brand .crest{
+  font-size:11.5px;
+  letter-spacing:3.5px;
+  color:var(--accent);
+  text-transform:uppercase;
+  margin-bottom:6px;
+  font-weight:700;
+}
+.brand h1{
+  font-size:15px; font-weight:700; letter-spacing:6px; color:var(--ink);
+  background:linear-gradient(90deg, var(--accent), var(--coral));
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+}
+.brand .sub{font-size:13.5px; color:var(--ink-soft); margin-top:8px;}
+
+.panel{
+  background:var(--surface);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:22px;
+  padding:22px 20px;
+  box-shadow:0 8px 28px rgba(70,60,150,.10);
+  border:1px solid rgba(255,255,255,.6);
+}
+.panel + .panel{margin-top:14px;}
+
+label{display:block; font-size:11.5px; text-transform:uppercase; letter-spacing:1px; color:var(--accent); margin-bottom:6px; font-weight:700;}
+input[type=text]{
+  width:100%;
+  padding:13px 14px;
+  border-radius:14px;
+  border:1.5px solid var(--line);
+  background:var(--surface-strong);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  font-size:16px;
+  outline:none;
+  margin-bottom:14px;
+}
+input[type=text]:focus{border-color:var(--accent);}
+input[type=text]::placeholder{color:var(--ink-faint);}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  width:100%;
+  padding:14px 16px;
+  border-radius:999px;
+  border:none;
+  font-family:'Inter',sans-serif;
+  font-weight:700;
+  font-size:15px;
+  cursor:pointer;
+  transition:transform .12s ease, filter .12s ease, box-shadow .12s ease;
+  letter-spacing:.1px;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(120deg, var(--accent), var(--accent-deep)); color:#fff; box-shadow:0 8px 20px rgba(91,95,239,.35);}
+.btn-primary:hover{filter:brightness(1.05);}
+.btn-secondary{background:var(--surface-strong); color:var(--ink); border:1.5px solid var(--line);}
+.btn-ghost{background:transparent; color:var(--accent-deep); border:1.5px solid var(--accent-soft);}
+.btn:disabled{opacity:.35; cursor:not-allowed;}
+.btn-row{display:flex; gap:10px; margin-top:4px;}
+.btn-row .btn{width:auto; flex:1;}
+
+.divider{
+  display:flex; align-items:center; gap:12px; margin:16px 0; color:var(--ink-faint); font-size:11.5px; text-transform:uppercase; letter-spacing:1.5px;
+}
+.divider::before,.divider::after{content:''; flex:1; height:1px; background:var(--line);}
+
+.code-plaque{
+  text-align:center;
+  padding:16px;
+  border-radius:16px;
+  background:var(--accent-soft);
+  border:1px solid rgba(91,95,239,.18);
+  margin:12px 0 18px;
+}
+.code-plaque .code{
+  font-family:'JetBrains Mono',monospace;
+  font-size:32px;
+  font-weight:700;
+  letter-spacing:8px;
+  color:var(--accent-deep);
+}
+.code-plaque .hint{font-size:12px; color:var(--ink-soft); margin-top:6px;}
+
+.player-list{list-style:none; padding:0; margin:0 0 14px;}
+.player-list li{
+  display:flex; align-items:center; gap:10px;
+  padding:11px 14px; border-radius:14px;
+  background:var(--surface-strong); margin-bottom:8px;
+  font-weight:600; border:1px solid var(--line);
+}
+.player-list .dot{width:9px;height:9px;border-radius:50%; background:var(--accent); flex-shrink:0;}
+.player-list .waiting{color:var(--ink-faint); font-style:italic; font-weight:400;}
+
+.game-choice{display:flex; gap:10px; margin:14px 0;}
+.game-choice button{
+  flex:1; padding:16px 10px; border-radius:16px; border:1.5px solid var(--line);
+  background:var(--surface-strong); color:var(--ink); cursor:pointer; font-family:'Space Grotesk',sans-serif; font-size:16px; font-weight:600;
+}
+.game-choice button.active{background:linear-gradient(120deg, var(--accent), var(--accent-deep)); color:#fff; border-color:transparent; box-shadow:0 6px 16px rgba(91,95,239,.3);}
+
+.info-text{font-size:13.5px; line-height:1.6; color:var(--ink-soft);}
+.info-text b{color:var(--accent-deep);}
+
+/* ---- Game screen ---- */
+.table{
+  background:var(--surface);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:24px;
+  border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 8px 28px rgba(70,60,150,.10);
+  padding:16px 12px;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  position:relative;
+}
+.info-icon-btn{
+  position:absolute; top:12px; right:12px; z-index:5;
+  width:30px; height:30px; border-radius:50%; border:none;
+  background:var(--surface-strong); color:var(--accent-deep);
+  font-size:17px; font-weight:700; cursor:pointer;
+  box-shadow:0 4px 10px rgba(25,27,52,.15);
+  display:flex; align-items:center; justify-content:center;
+}
+.info-icon-btn:active{transform:scale(.92);}
+
+.sol-columns{display:flex; gap:4px; margin:4px 0 8px; padding:0 2px;}
+.sol-col{position:relative; flex:1; min-width:0;}
+.sol-card-wrap{position:absolute; left:0; right:0; cursor:pointer;}
+.sol-card-wrap .playing-card{width:100%; height:52px;}
+.sol-card-wrap .playing-card .rank{font-size:12px;}
+.sol-card-wrap .playing-card .suit{font-size:13px;}
+.sol-card-wrap.sol-selected .playing-card{box-shadow:0 0 0 3px var(--accent), 0 6px 14px rgba(25,27,52,.25); transform:translateY(-3px);}
+.sol-back{width:100%; height:52px; margin-left:0;}
+.foundation-slot{
+  width:36px; height:52px; border-radius:8px; border:1.5px dashed var(--line);
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  background:var(--surface-strong);
+}
+.foundation-slot .playing-card{width:36px; height:52px;}
+.foundation-slot .playing-card .rank{font-size:12px;}
+.foundation-slot .playing-card .suit{font-size:13px;}
+.foundation-slot.sel{outline:3px solid var(--accent);}
+.foundation-suit{font-size:18px; color:var(--ink-faint);}
+.foundation-suit.red{color:var(--coral);}
+.foundation-suit.black{color:var(--ink-faint);}
+
+.dice-row{display:flex; gap:8px; justify-content:center; margin:14px 0 4px;}
+.die{
+  width:52px; height:52px; border-radius:14px;
+  background:var(--surface-solid); border:1.5px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+  font-size:34px; cursor:pointer; color:var(--ink);
+  box-shadow:0 4px 10px rgba(25,27,52,.12);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.die:active{transform:scale(.94);}
+.die.held{
+  background:var(--accent-soft); border-color:var(--accent);
+  box-shadow:0 0 0 2px var(--accent);
+}
+.kniffel-list{list-style:none; margin:0; padding:0; max-height:260px; overflow-y:auto;}
+.kniffel-list li{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:10px 12px; border-radius:12px; margin-bottom:6px;
+  background:var(--surface-strong); border:1px solid var(--line);
+  font-size:13.5px; font-weight:600;
+}
+.kniffel-list li.clickable{cursor:pointer; border-color:var(--accent);}
+.kniffel-list li.clickable:active{background:var(--accent-soft);}
+.kniffel-list .kn-val{font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--accent-deep);}
+.kniffel-list .kn-val em{font-style:normal; color:var(--ink-faint);}
+.turn-banner{
+  text-align:center;
+  padding:10px;
+  border-radius:999px;
+  font-weight:700;
+  font-size:13.5px;
+  margin-bottom:12px;
+  letter-spacing:.2px;
+}
+.turn-banner.mine{background:linear-gradient(120deg, var(--accent), var(--accent-deep)); color:#fff; box-shadow:0 6px 16px rgba(91,95,239,.3);}
+.turn-banner.theirs{background:var(--surface-strong); color:var(--ink-soft); border:1px solid var(--line);}
+
+.opp-row{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; padding:0 4px;}
+.opp-name{font-weight:700; font-size:13.5px; color:var(--ink-soft);}
+.card-back-stack{display:flex;}
+.card-back{
+  width:24px; height:36px; border-radius:6px; margin-left:-15px;
+  background:linear-gradient(140deg, var(--accent), var(--coral));
+  border:1.5px solid #fff;
+}
+.card-back:first-child{margin-left:0;}
+
+.mid-row{
+  display:flex; align-items:center; justify-content:center; gap:22px;
+  padding:14px 0; margin:6px 0 12px;
+}
+.stock-pile, .discard-pile{display:flex; flex-direction:column; align-items:center; gap:6px;}
+.pile-label{font-size:10px; text-transform:uppercase; letter-spacing:1.3px; color:var(--ink-faint); font-weight:700;}
+.stock-card{
+  width:50px; height:72px; border-radius:10px;
+  background:linear-gradient(140deg, var(--accent), var(--accent-deep));
+  border:none;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'JetBrains Mono',monospace; font-weight:700; color:#fff; font-size:13px;
+  cursor:pointer;
+  box-shadow:0 6px 14px rgba(91,95,239,.3);
+}
+.stock-card:active{transform:scale(.95);}
+.stock-card.empty{opacity:.25; cursor:default; box-shadow:none; background:var(--ink-faint);}
+
+.playing-card{
+  width:50px; height:72px; border-radius:10px;
+  background:var(--surface-solid);
+  border:1px solid var(--line);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  box-shadow:0 3px 10px rgba(25,27,52,.12);
+  font-family:'JetBrains Mono',monospace;
+  position:relative;
+  flex-shrink:0;
+}
+.playing-card .rank{font-size:16px; font-weight:700; line-height:1;}
+.playing-card .suit{font-size:18px; line-height:1.1;}
+.playing-card.red{color:var(--coral);}
+.playing-card.black{color:var(--ink);}
+.playing-card.joker{color:var(--accent);}
+
+.wish-badge{
+  position:absolute; top:-8px; right:-8px;
+  width:22px;height:22px;border-radius:50%;
+  background:linear-gradient(120deg, var(--accent), var(--coral)); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:700; border:2px solid #fff;
+}
+
+.hand-area{
+  margin-top:auto;
+}
+.hand-label{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; padding:0 4px;}
+.hand-label span{font-size:11px; text-transform:uppercase; letter-spacing:1.3px; color:var(--ink-faint); font-weight:700;}
+.hand-scroll{
+  display:flex; gap:8px; overflow-x:auto; padding:8px 4px 14px;
+  scrollbar-width:none;
+}
+.hand-scroll::-webkit-scrollbar{display:none;}
+.hand-scroll .playing-card{cursor:pointer; transition:transform .12s ease, box-shadow .12s ease;}
+.hand-scroll .playing-card:active{transform:translateY(-4px);}
+.hand-scroll .playing-card.disabled{opacity:.4; filter:grayscale(.4);}
+.hand-scroll .playing-card.selected{
+  transform:translateY(-10px);
+  box-shadow:0 0 0 3px var(--accent), 0 6px 14px rgba(25,27,52,.25);
+}
+
+.action-bar{display:flex; gap:8px; margin-top:4px;}
+.action-bar .btn{font-size:13.5px; padding:13px 10px;}
+
+.log-strip{
+  font-size:12px; color:var(--ink-faint); text-align:center;
+  padding:8px 6px; min-height:16px; font-style:italic;
+}
+
+.meld-zone{margin:10px 0;}
+.meld-zone-title{font-size:11px; text-transform:uppercase; letter-spacing:1.2px; color:var(--ink-faint); font-weight:700; margin-bottom:6px;}
+.meld-group{
+  display:flex; gap:4px; padding:6px; margin-bottom:6px;
+  background:var(--surface-strong); border-radius:12px; flex-wrap:wrap; border:1px solid var(--line);
+}
+.meld-group .playing-card{width:36px; height:52px;}
+.meld-group .playing-card .rank{font-size:12px;}
+.meld-group .playing-card .suit{font-size:14px;}
+.meld-group.layoff-target{cursor:pointer; border:1.5px dashed var(--accent);}
+.meld-group.layoff-target:active{background:var(--accent-soft);}
+
+.overlay{
+  position:fixed; inset:0; background:rgba(25,27,52,.35); backdrop-filter:blur(6px);
+  display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;
+}
+.modal{
+  background:var(--surface-strong);
+  backdrop-filter:blur(18px);
+  border-radius:24px; padding:24px; max-width:360px; width:100%;
+  border:1px solid rgba(255,255,255,.7); text-align:center;
+  box-shadow:0 20px 50px rgba(25,27,52,.25);
+}
+.suit-pick{display:flex; gap:10px; justify-content:center; margin:16px 0;}
+.suit-pick button{
+  width:52px; height:52px; border-radius:14px; border:1.5px solid var(--line);
+  background:var(--surface-solid); font-size:24px; cursor:pointer;
+}
+.suit-pick button.red{color:var(--coral);}
+.suit-pick button.black{color:var(--ink);}
+
+.winner-badge{font-size:44px; text-align:center; margin-bottom:6px;}
+.small-note{font-size:11.5px; color:var(--ink-faint); text-align:center; margin-top:10px; line-height:1.5;}
+
+.error-toast{
+  position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+  background:var(--coral); color:#fff; padding:11px 18px; border-radius:999px;
+  font-size:13px; font-weight:700; box-shadow:0 10px 24px rgba(255,93,115,.4); z-index:60;
+  max-width:90%; text-align:center;
+}
+.footer-link{text-align:center; margin-top:16px;}
+.footer-link a{color:var(--ink-faint); font-size:12px; text-decoration:none;}
+
+.secondary-toggle{text-align:center; margin-top:14px;}
+.secondary-toggle a{color:var(--ink-soft); font-size:12.5px; text-decoration:underline; text-underline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+/* ============================= UTILITIES ============================= */
+const SUITS_RED = ['♥','♦'];
+const SUIT_ALL = ['♠','♥','♦','♣'];
+
+function uid(n=6){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s='';
+  for(let i=0;i<n;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function roomCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ';
+  let s='';
+  for(let i=0;i<4;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return s;
+}
+function ensureScores(state){
+  if(!state.scores) state.scores = [];
+  while(state.scores.length < state.players.length) state.scores.push(0);
+}
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function escapeHtml(s){
+  return (s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============================= CARD MODELS ============================= */
+// Mau-Mau: 32-card Skat-style deck
+const MAUMAU_RANKS = ['7','8','9','10','B','D','K','A'];
+function buildMauMauDeck(){
+  const deck=[];
+  for(const s of SUIT_ALL) for(const r of MAUMAU_RANKS) deck.push(s+r);
+  return deck;
+}
+function mmCard(id){
+  const suit=id[0];
+  const rank=id.slice(1);
+  return {id, suit, rank, red: SUITS_RED.includes(suit)};
+}
+
+// Rommé: double 52-card deck + 4 jokers = 108 cards (supports up to 4 players)
+const ROMME_RANKS = ['A','2','3','4','5','6','7','8','9','10','B','D','K'];
+function buildRommeDeck(){
+  const deck=[];
+  for(let copy=1; copy<=2; copy++){
+    for(const s of SUIT_ALL) for(const r of ROMME_RANKS) deck.push(s+r+'_'+copy);
+  }
+  deck.push('JOKER-1','JOKER-2','JOKER-3','JOKER-4');
+  return deck;
+}
+function rmCard(id){
+  if(id.startsWith('JOKER')) return {id, suit:null, rank:'JOKER', joker:true, red:false};
+  const suit=id[0];
+  const rank=id.slice(1).split('_')[0];
+  return {id, suit, rank, red: SUITS_RED.includes(suit)};
+}
+function rmRankIndex(rank){ return ROMME_RANKS.indexOf(rank); } // A=0..K=12
+function rmValue(rank){
+  if(rank==='A') return 11;
+  if(rank==='JOKER') return 10;
+  if(rank==='B'||rank==='D'||rank==='K') return 10;
+  return parseInt(rank,10);
+}
+
+/* ============================= STORAGE LAYER ============================= */
+function storageAvailable(){
+  return typeof window.storage !== 'undefined' && window.storage !== null;
+}
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+async function withRetry(fn, attempts=3){
+  let lastErr;
+  for(let i=0;i<attempts;i++){
+    try{ return await fn(); }
+    catch(e){ lastErr = e; if(i<attempts-1) await sleep(400*(i+1)); }
+  }
+  throw lastErr;
+}
+async function loadRoom(code){
+  if(!storageAvailable()) throw new Error('Speicher nicht verfügbar (siehe Hinweis oben).');
+  try{
+    const res = await withRetry(()=> window.storage.get('room:'+code, true));
+    return res ? JSON.parse(res.value) : null;
+  }catch(e){
+    // storage.get throws on missing key - treat as "not found"
+    return null;
+  }
+}
+async function saveRoom(state){
+  if(!storageAvailable()) throw new Error('Speicher nicht verfügbar (siehe Hinweis oben).');
+  state.version = (state.version||0)+1;
+  state.updatedAt = Date.now();
+  try{
+    const res = await withRetry(()=> window.storage.set('room:'+state.roomCode, JSON.stringify(state), true));
+    if(!res) throw new Error('Speichern ist fehlgeschlagen. Bitte nochmal versuchen.');
+    return state;
+  }catch(e){
+    throw new Error('Speichern hat mehrfach nicht geklappt. Bitte Artefakt neu laden und nochmal versuchen. (' + (e.message||e) + ')');
+  }
+}
+
+/* ============================= APP STATE ============================= */
+let myName = '';
+let mySlot = null; // 0 or 1
+let room = null;   // local cached room state
+let screen = 'start'; // start | create | join | lobby | game
+let pollTimer = null;
+let selectedCards = []; // for romme meld building
+let pendingBubeCard = null; // maumau: card awaiting suit choice
+let awaitingHandoff = false; // local mode: hide next player's cards until confirmed
+let showOnlineOptions = false; // start screen: room-code option is collapsed by default
+let localPlayerCount = 2;
+let localNames = ['','','',''];
+let lastKnownTurn = null;
+let toastMsg = '';
+let toastTimer = null;
+
+function guard(fn){
+  return async (...args)=>{
+    try{ await fn(...args); }
+    catch(e){ console.error(e); showToast((e && e.message) ? e.message : 'Unbekannter Fehler. Bitte nochmal versuchen.'); }
+  };
+}
+function showToast(msg){
+  toastMsg = msg;
+  render();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{ toastMsg=''; render(); }, 2600);
+}
+
+function startPolling(){
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async ()=>{
+    if(!room || room.local) return;
+    const fresh = await loadRoom(room.roomCode);
+    if(fresh && fresh.version !== room.version){
+      room = fresh;
+      if(room.status==='playing' && screen!=='game') screen='game';
+      else if(room.status==='waiting' && screen==='game') screen='lobby';
+      render();
+    }
+  }, 1800);
+}
+
+/* ============================= ROOM / LOBBY ACTIONS ============================= */
+const MAX_PLAYERS = 4;
+
+async function createRoom(){
+  if(!myName.trim()){ showToast('Bitte gib deinen Namen ein.'); return; }
+  if(!window.storage){ showToast('Speicher nicht verfügbar. Bitte öffne diese Datei direkt im Claude-Chat (nicht als heruntergeladene Datei im normalen Browser).'); return; }
+  const code = roomCode();
+  const state = {
+    roomCode: code,
+    status: 'waiting',
+    gameType: null,
+    players: [{name: myName.trim()}],
+    version: 0
+  };
+  try{
+    room = await saveRoom(state);
+  }catch(e){
+    showToast('Fehler beim Erstellen: '+(e && e.message ? e.message : e));
+    return;
+  }
+  mySlot = 0;
+  screen = 'lobby';
+  startPolling();
+  render();
+}
+
+async function joinRoom(codeInput){
+  if(!myName.trim()){ showToast('Bitte gib deinen Namen ein.'); return; }
+  if(!window.storage){ showToast('Speicher nicht verfügbar. Bitte öffne diese Datei direkt im Claude-Chat.'); return; }
+  const code = codeInput.trim().toUpperCase();
+  if(code.length!==4){ showToast('Der Code hat 4 Buchstaben.'); return; }
+  const fresh = await loadRoom(code);
+  if(!fresh){ showToast('Kein Raum mit diesem Code gefunden. Prüfe den Code, oder der Raum wurde in einem anderen Chat/Gerät erstellt, zu dem diese Datei keinen Zugriff hat.'); return; }
+
+  const existingIdx = fresh.players.findIndex(p=>p && p.name===myName.trim());
+  if(existingIdx>=0){
+    mySlot = existingIdx;
+  } else if(fresh.players.length<MAX_PLAYERS){
+    fresh.players.push({name: myName.trim()});
+    mySlot = fresh.players.length-1;
+  } else {
+    showToast(`Der Raum ist bereits voll (max. ${MAX_PLAYERS} Personen).`);
+    return;
+  }
+  room = await saveRoom(fresh);
+  screen = room.status==='playing' ? 'game' : 'lobby';
+  startPolling();
+  render();
+}
+
+function startLocalGame(names){
+  const cleaned = names.map(n=>n.trim()).filter(Boolean);
+  if(cleaned.length<2){ showToast('Bitte mindestens zwei Namen eingeben.'); return; }
+  room = {
+    roomCode: 'LOKAL',
+    local: true,
+    status: 'waiting',
+    gameType: null,
+    players: cleaned.map(n=>({name:n})),
+    version: 0
+  };
+  mySlot = 0;
+  screen = 'lobby';
+  render();
+}
+
+// Keeps mySlot pointing at whoever's turn it is, so the same device
+// always shows the active player's hand in local (pass-and-play) mode.
+function syncLocalSlot(){
+  if(room && room.local && room.game && room.game.winner===null){
+    mySlot = room.game.turn;
+  }
+}
+function isHostNow(){
+  return room.local ? true : mySlot===0;
+}
+
+async function chooseGame(type){
+  if(!isHostNow() || room.status!=='waiting') return;
+  if(room.local){ room.gameType = type; render(); return; }
+  const fresh = await loadRoom(room.roomCode);
+  fresh.gameType = type;
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+
+async function startGame(){
+  if(!isHostNow() || !room.gameType || room.players.length<2) return;
+  if(room.local){
+    room.status = 'playing';
+    room.game = room.gameType==='maumau' ? initMauMau(room.players.length) : (room.gameType==='romme' ? initRomme(room.players.length) : initKniffel(room.players.length));
+    lastKnownTurn = room.game.turn;
+    awaitingHandoff = false;
+    screen = 'game';
+    render();
+    return;
+  }
+  const fresh = await loadRoom(room.roomCode);
+  fresh.status = 'playing';
+  fresh.game = fresh.gameType==='maumau' ? initMauMau(fresh.players.length) : (fresh.gameType==='romme' ? initRomme(fresh.players.length) : initKniffel(fresh.players.length));
+  room = await saveRoom(fresh);
+  screen = 'game';
+  render();
+}
+
+async function backToLobbyForRematch(){
+  if(!isHostNow()) return;
+  awaitingHandoff = false;
+  lastKnownTurn = null;
+  if(room.local){
+    room.status = 'waiting';
+    room.game = null;
+    mySlot = 0;
+    screen = 'lobby';
+    render();
+    return;
+  }
+  const fresh = await loadRoom(room.roomCode);
+  fresh.status = 'waiting';
+  fresh.game = null;
+  room = room.local ? fresh : await saveRoom(fresh);
+  screen = 'lobby';
+  render();
+}
+
+/* ============================= MAU-MAU LOGIC ============================= */
+function initMauMau(numPlayers){
+  let deck = shuffle(buildMauMauDeck());
+  const hands = [];
+  for(let i=0;i<numPlayers;i++) hands.push(deck.splice(0,6));
+  const discard = [deck.pop()];
+  return {
+    kind:'maumau',
+    stock: deck,
+    discard,
+    hands,
+    turn: 0,
+    wishSuit: null,
+    pendingDraw: 0,
+    winner: null,
+    log: ['Das Spiel beginnt.']
+  };
+}
+function nextSlot(state, from, steps=1){
+  const n = state.players.length;
+  return ((from + steps) % n + n) % n;
+}
+function mmTop(g){ return mmCard(g.discard[g.discard.length-1]); }
+function mmReshuffleIfNeeded(g){
+  if(g.stock.length===0 && g.discard.length>1){
+    const top = g.discard.pop();
+    g.stock = shuffle(g.discard);
+    g.discard = [top];
+  }
+}
+function mmCanPlay(cardId, g){
+  const c = mmCard(cardId);
+  if(g.pendingDraw>0) return c.rank==='7';
+  if(g.wishSuit) return c.suit===g.wishSuit || c.rank==='B';
+  const top = mmTop(g);
+  return c.rank===top.rank || c.suit===top.suit || c.rank==='B';
+}
+function mmLog(g, msg){
+  g.log.push(msg);
+  if(g.log.length>4) g.log.shift();
+}
+async function mmPlay(cardId, chosenSuit){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(fresh.players.length<2 || g.turn!==mySlot) return;
+  if(!mmCanPlay(cardId, g)){ showToast('Diese Karte passt gerade nicht.'); return; }
+
+  const hand = g.hands[mySlot];
+  const idx = hand.indexOf(cardId);
+  if(idx===-1) return;
+  hand.splice(idx,1);
+  g.discard.push(cardId);
+  const c = mmCard(cardId);
+  const name = fresh.players[mySlot].name;
+
+  let steps = 1;
+  if(c.rank==='7'){
+    g.pendingDraw += 2;
+    g.wishSuit = null;
+    mmLog(g, `${name} spielt 7 – nächste Person zieht ${g.pendingDraw}.`);
+  } else if(c.rank==='A'){
+    g.wishSuit = null;
+    steps = 2;
+    mmLog(g, `${name} spielt Ass – die nächste Person setzt aus.`);
+  } else if(c.rank==='B'){
+    g.wishSuit = chosenSuit;
+    mmLog(g, `${name} wünscht sich ${chosenSuit}.`);
+  } else {
+    g.wishSuit = null;
+    mmLog(g, `${name} legt ${c.rank}${c.suit}.`);
+  }
+
+  if(hand.length===0){
+    g.winner = mySlot;
+    ensureScores(fresh); fresh.scores[mySlot] = (fresh.scores[mySlot]||0)+1;
+    mmLog(g, `${name} hat gewonnen! 🎉`);
+    fresh.status = 'finished';
+  } else {
+    g.turn = nextSlot(fresh, mySlot, steps);
+  }
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+async function mmDrawOrAccept(){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(fresh.players.length<2 || g.turn!==mySlot) return;
+  const name = fresh.players[mySlot].name;
+  const hand = g.hands[mySlot];
+
+  if(g.pendingDraw>0){
+    for(let i=0;i<g.pendingDraw;i++){
+      mmReshuffleIfNeeded(g);
+      if(g.stock.length===0) break;
+      hand.push(g.stock.pop());
+    }
+    mmLog(g, `${name} zieht ${g.pendingDraw} Karten.`);
+    g.pendingDraw = 0;
+  } else {
+    mmReshuffleIfNeeded(g);
+    if(g.stock.length>0){
+      hand.push(g.stock.pop());
+      mmLog(g, `${name} zieht eine Karte.`);
+    }
+  }
+  g.turn = nextSlot(fresh, mySlot, 1);
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+
+/* ============================= ROMMÉ LOGIC ============================= */
+function initRomme(numPlayers){
+  let deck = shuffle(buildRommeDeck());
+  const hands = [];
+  const melds = [];
+  const hasMelded = [];
+  for(let i=0;i<numPlayers;i++){
+    hands.push(deck.splice(0,13));
+    melds.push([]);
+    hasMelded.push(false);
+  }
+  const discard = [deck.pop()];
+  return {
+    kind:'romme',
+    stock: deck,
+    discard,
+    hands,
+    melds,
+    hasMelded,
+    turn: 0,
+    phase: 'draw', // draw -> meld -> (discard)
+    winner: null,
+    log: ['Das Spiel beginnt. Erst ziehen.']
+  };
+}
+function rmTop(g){ return g.discard[g.discard.length-1]; }
+function rmReshuffleIfNeeded(g){
+  if(g.stock.length===0 && g.discard.length>1){
+    const top = g.discard.pop();
+    g.stock = shuffle(g.discard);
+    g.discard = [top];
+  }
+}
+function rmLog(g,msg){ g.log.push(msg); if(g.log.length>4) g.log.shift(); }
+
+function validateSet(cardIds){
+  const cards = cardIds.map(rmCard);
+  const jokers = cards.filter(c=>c.joker).length;
+  const normal = cards.filter(c=>!c.joker);
+  if(normal.length===0) return null;
+  const rank = normal[0].rank;
+  if(!normal.every(c=>c.rank===rank)) return null;
+  const suits = new Set(normal.map(c=>c.suit));
+  if(suits.size!==normal.length) return null; // duplicate suit
+  const total = cards.length;
+  if(total<3 || total>4) return null;
+  const points = normal.length*rmValue(rank) + jokers*rmValue('JOKER');
+  return {type:'set', points};
+}
+function validateRun(cardIds){
+  const cards = cardIds.map(rmCard);
+  const jokers = cards.filter(c=>c.joker).length;
+  const normal = cards.filter(c=>!c.joker);
+  if(normal.length===0) return null;
+  const suit = normal[0].suit;
+  if(!normal.every(c=>c.suit===suit)) return null;
+  const idxs = normal.map(c=>rmRankIndex(c.rank));
+  const uniq = new Set(idxs);
+  if(uniq.size!==idxs.length) return null; // duplicate rank
+  const min = Math.min(...idxs), max = Math.max(...idxs);
+  const span = max-min+1;
+  const total = cards.length;
+  if(span>total) return null; // gaps bigger than jokers can cover, or wrong shape
+  if(total<3) return null;
+  const gapNeeded = span - normal.length;
+  if(gapNeeded !== jokers) return null; // jokers must exactly fill internal gaps
+  const points = normal.reduce((s,c)=>s+rmValue(c.rank),0) + jokers*rmValue('JOKER');
+  return {type:'run', points};
+}
+function validateMeld(cardIds){
+  if(cardIds.length<3) return null;
+  return validateSet(cardIds) || validateRun(cardIds);
+}
+function canLayOff(cardId, meld){
+  const card = rmCard(cardId);
+  if(meld.type==='set'){
+    if(meld.cards.length>=4) return false;
+    const existingSuits = meld.cards.map(id=>rmCard(id)).filter(c=>!c.joker).map(c=>c.suit);
+    const rank = meld.cards.map(id=>rmCard(id)).find(c=>!c.joker)?.rank;
+    if(card.joker) return true;
+    if(card.rank!==rank) return false;
+    return !existingSuits.includes(card.suit);
+  } else {
+    // run: must extend at either end, matching suit
+    const normal = meld.cards.map(id=>rmCard(id)).filter(c=>!c.joker);
+    const suit = normal[0]?.suit;
+    if(!card.joker && card.suit!==suit) return false;
+    // compute current span
+    const idxs = meld.cards.map(id=>{
+      const c=rmCard(id);
+      return c.joker ? null : rmRankIndex(c.rank);
+    });
+    const known = idxs.filter(i=>i!==null);
+    const min=Math.min(...known), max=Math.max(...known);
+    if(card.joker) return true; // allow joker to extend (treated flexibly)
+    const ci = rmRankIndex(card.rank);
+    return ci===min-1 || ci===max+1;
+  }
+}
+
+async function rmDraw(fromDiscard){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(fresh.players.length<2 || g.turn!==mySlot || g.phase!=='draw') return;
+  const hand = g.hands[mySlot];
+  const name = fresh.players[mySlot].name;
+  if(fromDiscard){
+    if(g.discard.length===0) return;
+    hand.push(g.discard.pop());
+    rmLog(g, `${name} nimmt vom Ablagestapel.`);
+  } else {
+    rmReshuffleIfNeeded(g);
+    if(g.stock.length===0) return;
+    hand.push(g.stock.pop());
+    rmLog(g, `${name} zieht vom Stapel.`);
+  }
+  g.phase = 'meld';
+  room = room.local ? fresh : await saveRoom(fresh);
+  selectedCards = [];
+  render();
+}
+
+async function rmMeld(){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(fresh.players.length<2 || g.turn!==mySlot || g.phase!=='meld') return;
+  if(selectedCards.length<3) { showToast('Wähle mindestens 3 Karten für einen Satz oder eine Serie.'); return; }
+  const hand = g.hands[mySlot];
+  if(!selectedCards.every(id=>hand.includes(id))) return;
+
+  const result = validateMeld(selectedCards);
+  if(!result){ showToast('Das ist kein gültiger Satz oder keine gültige Serie.'); return; }
+  if(!g.hasMelded[mySlot] && result.points<40){
+    showToast(`Erstes Ablegen braucht mind. 40 Punkte (hier ${result.points}).`);
+    return;
+  }
+  selectedCards.forEach(id=>{
+    const idx=hand.indexOf(id);
+    if(idx>-1) hand.splice(idx,1);
+  });
+  g.melds[mySlot].push({type:result.type, cards:selectedCards.slice()});
+  g.hasMelded[mySlot] = true;
+  rmLog(g, `${fresh.players[mySlot].name} legt ${result.type==='set'?'einen Satz':'eine Serie'} ab (${result.points} Pkt).`);
+  selectedCards = [];
+
+  if(hand.length===0){
+    g.winner = mySlot;
+    ensureScores(fresh); fresh.scores[mySlot] = (fresh.scores[mySlot]||0)+1;
+    fresh.status = 'finished';
+    rmLog(g, `${fresh.players[mySlot].name} hat alle Karten abgelegt und gewonnen! 🎉`);
+  }
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+
+async function rmLayOff(ownerSlot, meldIndex){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(fresh.players.length<2 || g.turn!==mySlot || g.phase!=='meld') return;
+  if(!g.hasMelded[mySlot]) { showToast('Erst selbst einen Satz/Serie ablegen (mind. 40 Punkte).'); return; }
+  if(selectedCards.length!==1){ showToast('Wähle genau eine Karte zum Anlegen.'); return; }
+  const cardId = selectedCards[0];
+  const hand = g.hands[mySlot];
+  if(!hand.includes(cardId)) return;
+  const meld = g.melds[ownerSlot][meldIndex];
+  if(!canLayOff(cardId, meld)){ showToast('Diese Karte passt nicht an diese Reihe.'); return; }
+  hand.splice(hand.indexOf(cardId),1);
+  meld.cards.push(cardId);
+  rmLog(g, `${fresh.players[mySlot].name} legt eine Karte an.`);
+  selectedCards = [];
+
+  if(hand.length===0){
+    g.winner = mySlot;
+    ensureScores(fresh); fresh.scores[mySlot] = (fresh.scores[mySlot]||0)+1;
+    fresh.status='finished';
+    rmLog(g, `${fresh.players[mySlot].name} hat gewonnen! 🎉`);
+  }
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+
+async function rmDiscard(cardId){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(fresh.players.length<2 || g.turn!==mySlot || g.phase!=='meld') return;
+  const hand = g.hands[mySlot];
+  const idx = hand.indexOf(cardId);
+  if(idx===-1) return;
+  hand.splice(idx,1);
+  g.discard.push(cardId);
+  rmLog(g, `${fresh.players[mySlot].name} legt ab.`);
+  selectedCards = [];
+
+  if(hand.length===0){
+    g.winner = mySlot;
+    ensureScores(fresh); fresh.scores[mySlot] = (fresh.scores[mySlot]||0)+1;
+    fresh.status='finished';
+    rmLog(g, `${fresh.players[mySlot].name} hat gewonnen! 🎉`);
+  } else {
+    g.turn = nextSlot(fresh, mySlot, 1);
+    g.phase = 'draw';
+  }
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+
+async function rmFinishWithoutDiscard(){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(g.turn!==mySlot || g.phase!=='meld') return;
+  if(g.hands[mySlot].length!==0) return;
+  g.winner = mySlot;
+  ensureScores(fresh); fresh.scores[mySlot] = (fresh.scores[mySlot]||0)+1;
+  fresh.status='finished';
+  rmLog(g, `${fresh.players[mySlot].name} hat alle Karten abgelegt und gewonnen! 🎉`);
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+
+/* ============================= SOLITÄR (KLONDIKE) ============================= */
+// Single-player, purely in-memory - no room/storage needed.
+function buildSolitaireDeck(){
+  const deck=[];
+  for(const s of SUIT_ALL) for(const r of ROMME_RANKS) deck.push(s+r);
+  return deck;
+}
+let solGame = null;
+
+/* ============================= KNIFFEL (WÜRFEL) ============================= */
+const KNIFFEL_CATS = [
+  {key:'ones', label:'Einser', section:'upper'},
+  {key:'twos', label:'Zweier', section:'upper'},
+  {key:'threes', label:'Dreier', section:'upper'},
+  {key:'fours', label:'Vierer', section:'upper'},
+  {key:'fives', label:'Fünfer', section:'upper'},
+  {key:'sixes', label:'Sechser', section:'upper'},
+  {key:'threeKind', label:'Dreierpasch', section:'lower'},
+  {key:'fourKind', label:'Viererpasch', section:'lower'},
+  {key:'fullHouse', label:'Full House', section:'lower'},
+  {key:'smallStraight', label:'Kleine Straße', section:'lower'},
+  {key:'largeStraight', label:'Große Straße', section:'lower'},
+  {key:'kniffel', label:'Kniffel', section:'lower'},
+  {key:'chance', label:'Chance', section:'lower'}
+];
+function knCounts(dice){
+  const c = [0,0,0,0,0,0,0];
+  dice.forEach(v=>{ if(v>=1) c[v]++; });
+  return c;
+}
+function knSum(dice){ return dice.reduce((a,b)=>a+b,0); }
+function knScoreFor(category, dice){
+  const c = knCounts(dice);
+  switch(category){
+    case 'ones': return c[1]*1;
+    case 'twos': return c[2]*2;
+    case 'threes': return c[3]*3;
+    case 'fours': return c[4]*4;
+    case 'fives': return c[5]*5;
+    case 'sixes': return c[6]*6;
+    case 'threeKind': return c.some(n=>n>=3) ? knSum(dice) : 0;
+    case 'fourKind': return c.some(n=>n>=4) ? knSum(dice) : 0;
+    case 'fullHouse': return (c.includes(3) && c.includes(2)) ? 25 : 0;
+    case 'smallStraight': {
+      const present = new Set(dice);
+      const runs = [[1,2,3,4],[2,3,4,5],[3,4,5,6]];
+      return runs.some(r=>r.every(v=>present.has(v))) ? 30 : 0;
+    }
+    case 'largeStraight': {
+      const present = new Set(dice);
+      const runs = [[1,2,3,4,5],[2,3,4,5,6]];
+      return runs.some(r=>r.every(v=>present.has(v))) ? 40 : 0;
+    }
+    case 'kniffel': return c.some(n=>n===5) ? 50 : 0;
+    case 'chance': return knSum(dice);
+  }
+  return 0;
+}
+function knTotal(scoreObj){
+  let upper=0, lower=0;
+  KNIFFEL_CATS.forEach(cat=>{
+    const v = scoreObj[cat.key];
+    if(typeof v==='number'){
+      if(cat.section==='upper') upper+=v; else lower+=v;
+    }
+  });
+  const bonus = upper>=63 ? 35 : 0;
+  return {upper, bonus, lower, total: upper+bonus+lower};
+}
+function initKniffel(numPlayers){
+  const scores = [];
+  for(let i=0;i<numPlayers;i++) scores.push({});
+  return {
+    kind:'kniffel',
+    dice: [0,0,0,0,0],
+    held: [false,false,false,false,false],
+    rollsLeft: 3,
+    scores,
+    turn: 0,
+    winner: null,
+    log: ['Würfle, um zu starten.']
+  };
+}
+function knLog(g,msg){ g.log.push(msg); if(g.log.length>4) g.log.shift(); }
+
+async function knRoll(){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(g.turn!==mySlot || g.rollsLeft<=0) return;
+  for(let i=0;i<5;i++){
+    if(!g.held[i]) g.dice[i] = 1+Math.floor(Math.random()*6);
+  }
+  g.rollsLeft--;
+  knLog(g, `${fresh.players[mySlot].name} würfelt (${g.rollsLeft} Würfe übrig).`);
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+async function knToggleHold(i){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(g.turn!==mySlot || g.rollsLeft===3) return; // must roll at least once first
+  g.held[i] = !g.held[i];
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+async function knScore(category){
+  const fresh = room.local ? room : await loadRoom(room.roomCode);
+  const g = fresh.game;
+  if(!g || g.winner!==null) return;
+  if(g.turn!==mySlot || g.rollsLeft===3) return; // must roll at least once first
+  const myScores = g.scores[mySlot];
+  if(typeof myScores[category]==='number') return; // already filled
+  const points = knScoreFor(category, g.dice);
+  myScores[category] = points;
+  const label = KNIFFEL_CATS.find(c=>c.key===category)?.label || category;
+  knLog(g, `${fresh.players[mySlot].name}: ${label} = ${points} Punkte.`);
+
+  const allDone = g.scores.every(s => KNIFFEL_CATS.every(c=> typeof s[c.key]==='number'));
+  if(allDone){
+    let bestSlot = 0, bestTotal = -1, tie = false;
+    g.scores.forEach((s,i)=>{
+      const t = knTotal(s).total;
+      if(t>bestTotal){ bestTotal=t; bestSlot=i; tie=false; }
+      else if(t===bestTotal){ tie=true; }
+    });
+    if(!tie){
+      g.winner = bestSlot;
+      ensureScores(fresh); fresh.scores[bestSlot] = (fresh.scores[bestSlot]||0)+1;
+      knLog(g, `${fresh.players[bestSlot].name} gewinnt mit ${bestTotal} Punkten! 🎉`);
+    } else {
+      g.winner = bestSlot; // still end the round; overlay will note the tie via score comparison
+      knLog(g, `Unentschieden bei ${bestTotal} Punkten!`);
+    }
+    fresh.status = 'finished';
+  } else {
+    g.dice = [0,0,0,0,0];
+    g.held = [false,false,false,false,false];
+    g.rollsLeft = 3;
+    g.turn = nextSlot(fresh, mySlot, 1);
+  }
+  room = room.local ? fresh : await saveRoom(fresh);
+  render();
+}
+
+function initSolitaire(){
+  let deck = shuffle(buildSolitaireDeck());
+  const tableau = [];
+  for(let c=0;c<7;c++){
+    const pile = [];
+    for(let i=0;i<=c;i++){
+      pile.push({id: deck.pop(), faceUp: i===c});
+    }
+    tableau.push(pile);
+  }
+  solGame = {
+    tableau,
+    stock: deck, // remaining 24 cards
+    waste: [],
+    foundations: {'♠':[], '♥':[], '♦':[], '♣':[]},
+    selected: null,
+    moves: 0,
+    won: false
+  };
+}
+
+function solTopFoundationCard(suit){
+  const f = solGame.foundations[suit];
+  return f.length ? rmCard(f[f.length-1]) : null;
+}
+
+function solDraw(){
+  const g = solGame;
+  g.selected = null;
+  if(g.stock.length>0){
+    g.waste.push(g.stock.pop());
+  } else if(g.waste.length>0){
+    g.stock = g.waste.reverse();
+    g.waste = [];
+  }
+  render();
+}
+
+function solSelectTableau(col, idx){
+  const g = solGame;
+  if(g.selected){ solAttemptMove({type:'tableau', col}); return; }
+  const card = g.tableau[col][idx];
+  if(!card || !card.faceUp) return;
+  g.selected = {type:'tableau', col, idx};
+  render();
+}
+function solSelectEmptyTableau(col){
+  const g = solGame;
+  if(g.selected){ solAttemptMove({type:'tableau', col}); return; }
+}
+function solSelectWaste(){
+  const g = solGame;
+  if(g.selected){ g.selected=null; render(); return; }
+  if(g.waste.length===0) return;
+  g.selected = {type:'waste'};
+  render();
+}
+function solSelectFoundation(suit){
+  const g = solGame;
+  if(g.selected){ solAttemptMove({type:'foundation', suit}); return; }
+  if(g.foundations[suit].length===0) return;
+  g.selected = {type:'foundation', suit};
+  render();
+}
+
+function solAttemptMove(dest){
+  const g = solGame;
+  const sel = g.selected;
+  g.selected = null;
+  if(!sel){ render(); return; }
+
+  // Determine the moving group (bottom -> top) of card ids.
+  let group;
+  if(sel.type==='tableau') group = g.tableau[sel.col].slice(sel.idx).map(c=>c.id);
+  else if(sel.type==='waste') group = [g.waste[g.waste.length-1]];
+  else if(sel.type==='foundation') group = [g.foundations[sel.suit][g.foundations[sel.suit].length-1]];
+  if(!group || !group.length){ render(); return; }
+  const bottom = rmCard(group[0]);
+
+  let ok = false, msg = '';
+  if(dest.type==='foundation'){
+    if(group.length!==1){ msg='Nur eine einzelne Karte auf ein Ass-Feld.'; }
+    else if(bottom.suit!==dest.suit){ msg='Falsche Farbe für dieses Ass-Feld.'; }
+    else{
+      const top = solTopFoundationCard(dest.suit);
+      const need = top ? rmRankIndex(top.rank)+1 : 0; // Ace = index 0
+      if(rmRankIndex(bottom.rank)!==need){ msg = top ? 'Muss genau eine Karte höher sein.' : 'Hier muss zuerst das Ass hin.'; }
+      else ok = true;
+    }
+  } else if(dest.type==='tableau'){
+    const pile = g.tableau[dest.col];
+    if(pile.length===0){
+      if(bottom.rank!=='K'){ msg='Auf ein leeres Feld darf nur ein König.'; }
+      else ok = true;
+    } else {
+      const topCard = rmCard(pile[pile.length-1].id);
+      if(bottom.red===topCard.red){ msg='Farben müssen sich abwechseln (rot/schwarz).'; }
+      else if(rmRankIndex(bottom.rank)!==rmRankIndex(topCard.rank)-1){ msg='Muss genau eine Stufe niedriger sein.'; }
+      else ok = true;
+    }
+  }
+
+  if(!ok){ showToast(msg||'Das passt dort nicht hin.'); render(); return; }
+
+  // Remove from source
+  if(sel.type==='tableau'){
+    g.tableau[sel.col].splice(sel.idx);
+    const rest = g.tableau[sel.col];
+    if(rest.length>0) rest[rest.length-1].faceUp = true;
+  } else if(sel.type==='waste'){
+    g.waste.pop();
+  } else if(sel.type==='foundation'){
+    g.foundations[sel.suit].pop();
+  }
+  // Add to destination
+  if(dest.type==='foundation'){
+    g.foundations[dest.suit].push(group[0]);
+  } else {
+    group.forEach(id=> g.tableau[dest.col].push({id, faceUp:true}));
+  }
+  g.moves++;
+
+  const total = Object.values(g.foundations).reduce((a,f)=>a+f.length,0);
+  if(total===52) g.won = true;
+  render();
+}
+
+
+/* ============================= RENDER: CARD ============================= */
+function renderCard(id, opts={}){
+  const isJoker = id.startsWith('JOKER');
+  const c = isJoker ? {rank:'JOKER', suit:'', red:false, joker:true} : (opts.game==='romme' ? rmCard(id) : mmCard(id));
+  const colorClass = c.joker ? 'joker' : (c.red ? 'red':'black');
+  const cls = ['playing-card', colorClass];
+  if(opts.disabled) cls.push('disabled');
+  if(opts.selected) cls.push('selected');
+  const rankLabel = c.joker ? '★' : c.rank;
+  return `<div class="${cls.join(' ')}" ${opts.onclick?`data-card="${id}"`:''}>
+    <div class="rank">${rankLabel}</div>
+    <div class="suit">${c.joker?'JOKER':c.suit}</div>
+  </div>`;
+}
+
+/* ============================= RENDER: SCREENS ============================= */
+function render(){
+  const app = document.getElementById('app');
+  let html = '';
+
+  if(room && room.local && room.game && screen==='game'){
+    if(room.game.winner!==null){
+      awaitingHandoff = false;
+    } else {
+      if(lastKnownTurn===null) lastKnownTurn = room.game.turn;
+      else if(lastKnownTurn !== room.game.turn) awaitingHandoff = true;
+    }
+  }
+  syncLocalSlot();
+
+  let banner = '';
+  const isLocalFlow = screen==='local-setup' || (room && room.local);
+  if(!storageAvailable() && !isLocalFlow){
+    banner = `<div class="panel" style="border-color:var(--red); margin-bottom:14px;">
+      <b style="color:var(--gold-bright);">Hinweis:</b>
+      <div class="info-text" style="margin-top:6px;">Der Speicher für den Mehrspieler-Modus ist gerade nicht erreichbar. Nutze unten "Beide an einem Handy spielen" (funktioniert ohne Speicher), oder öffne die Datei direkt in der Claude-App/claude.ai.</div>
+    </div>`;
+  }
+  if(screen==='start') html = renderStart();
+  else if(screen==='create') html = renderCreate();
+  else if(screen==='join') html = renderJoin();
+  else if(screen==='local-setup') html = renderLocalSetup();
+  else if(screen==='lobby') html = renderLobby();
+  else if(screen==='solitaire') html = renderSolitaire();
+  else if(screen==='game' && room.local && awaitingHandoff && room.game.winner===null) html = renderHandoff();
+  else if(screen==='game') html = room.gameType==='maumau' ? renderMauMau() : (room.gameType==='romme' ? renderRomme() : renderKniffel());
+
+  html = banner + html;
+  html += `<div class="footer-link"><a href="#" id="link-info">Wie funktioniert das?</a></div>`;
+  if(toastMsg) html += `<div class="error-toast">${escapeHtml(toastMsg)}</div>`;
+
+  app.innerHTML = html;
+  attachHandlers();
+}
+
+function renderHandoff(){
+  const name = room.players[room.game.turn]?.name || 'Die nächste Person';
+  return renderBrand('Handy weitergeben') + `
+  <div class="table" style="align-items:center; justify-content:center; text-align:center; min-height:320px;">
+    <div style="font-size:52px; margin-bottom:10px;">🂠</div>
+    <h2 style="margin-bottom:8px;">Gib das Handy weiter</h2>
+    <div class="info-text" style="margin-bottom:22px;">${escapeHtml(name)} ist jetzt dran.</div>
+    <button class="btn btn-primary" id="btn-reveal-hand" style="max-width:260px;">Ich bin ${escapeHtml(name)} – Karten zeigen</button>
+  </div>`;
+}
+
+function renderBrand(sub){
+  return `<div class="brand">
+    <div class="crest">Kartenabend</div>
+    <h1>♠ ♥ ♦ ♣</h1>
+    <div class="sub">${sub}</div>
+  </div>`;
+}
+
+function renderScoreboard(){
+  if(!room.scores || room.scores.reduce((a,b)=>a+b,0)===0) return '';
+  const rows = room.players.map((p,i)=>({name:p.name, wins: room.scores[i]||0}));
+  rows.sort((a,b)=>b.wins-a.wins);
+  const top = rows[0].wins;
+  return `<div class="panel" style="margin-top:14px;">
+    <div class="meld-zone-title" style="margin-bottom:10px;">🏅 Bestenliste des Abends</div>
+    <ul class="player-list" style="margin-bottom:0;">
+      ${rows.map(r=>`<li><span class="dot" style="background:${r.wins===top && top>0 ? 'var(--gold-bright)':'rgba(230,195,74,.25)'};"></span>${escapeHtml(r.name)}<span style="margin-left:auto; font-family:'JetBrains Mono',monospace; font-weight:700;">${r.wins} ${r.wins===1?'Sieg':'Siege'}</span></li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+function renderStart(){
+  const warn = (!window.storage && showOnlineOptions) ? `<div class="panel" style="border-color:var(--red); margin-bottom:14px;"><div class="info-text"><b>Hinweis:</b> Der Speicher für getrennte Handys ist in dieser Ansicht nicht verfügbar.</div></div>` : '';
+  let html = renderBrand('Mau-Mau, Rommé &amp; Solitär') + `
+  <div class="panel">
+    <h2 style="font-size:19px; margin-bottom:14px;">Zusammen spielen 🎴</h2>
+    <button class="btn btn-primary" id="btn-local" style="width:100%;">Beide an einem Handy spielen</button>
+    <div class="small-note">Ihr reicht das Handy nach jedem Zug weiter – Karten werden dabei verdeckt.</div>
+  </div>
+  <div class="panel">
+    <h2 style="font-size:19px; margin-bottom:14px;">Allein spielen 🃏</h2>
+    <button class="btn btn-secondary" id="btn-solitaire" style="width:100%;">Solitär</button>
+  </div>`;
+
+  if(showOnlineOptions){
+    html += warn + `
+    <div class="panel">
+      <label for="name-input">Dein Name</label>
+      <input type="text" id="name-input" placeholder="z.B. Sascha" value="${escapeHtml(myName)}">
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-create">Raum erstellen</button>
+        <button class="btn btn-secondary" id="btn-join">Raum beitreten</button>
+      </div>
+      <div class="small-note">Für je ein eigenes Handy (Beta – kann aktuell Aussetzer haben).</div>
+    </div>`;
+  } else {
+    html += `<div class="secondary-toggle"><a href="#" id="btn-show-online">Stattdessen auf getrennten Handys spielen (Beta)</a></div>`;
+  }
+  return html;
+}
+
+function renderCreate(){ return ''; }
+
+function renderLocalSetup(){
+  const names = ['Sascha','Jana','Person 3','Person 4'];
+  let fields = '';
+  for(let i=0;i<localPlayerCount;i++){
+    fields += `<label for="local-name${i}">Name Spieler ${i+1}</label>
+    <input type="text" id="local-name${i}" placeholder="z.B. ${names[i]}" value="${escapeHtml(localNames[i]||'')}">`;
+  }
+  return renderBrand('Beide an einem Handy') + `
+  <div class="panel">
+    <label>Anzahl Personen</label>
+    <div class="game-choice" style="margin-bottom:16px;">
+      ${[2,3,4].map(n=>`<button data-count="${n}" class="${localPlayerCount===n?'active':''}">${n}</button>`).join('')}
+    </div>
+    ${fields}
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-back-local">Zurück</button>
+      <button class="btn btn-primary" id="btn-do-local">Weiter</button>
+    </div>
+  </div>`;
+}
+
+function renderJoin(){
+  return renderBrand('Raum beitreten') + `
+  <div class="panel">
+    <label for="name-input2">Dein Name</label>
+    <input type="text" id="name-input2" placeholder="z.B. Sascha" value="${escapeHtml(myName)}">
+    <label for="code-input">Raum-Code (von deiner Partnerin/deinem Partner)</label>
+    <input type="text" id="code-input" placeholder="ABCD" maxlength="4" style="text-transform:uppercase; letter-spacing:6px; font-family:'JetBrains Mono',monospace; font-size:22px; text-align:center;">
+    <div class="btn-row">
+      <button class="btn btn-secondary" id="btn-back">Zurück</button>
+      <button class="btn btn-primary" id="btn-do-join">Beitreten</button>
+    </div>
+  </div>`;
+}
+
+function renderLobby(){
+  const isHost = isHostNow();
+  const codePlaque = room.local ? '' : `<div class="code-plaque">
+      <div class="code">${room.roomCode}</div>
+      <div class="hint">Diesen Code auf weiteren Handys eingeben (bis zu ${MAX_PLAYERS} Personen)</div>
+    </div>`;
+  const playerRows = room.players.map((p,i)=>
+    `<li><span class="dot"></span>${escapeHtml(p.name)} ${(!room.local && mySlot===i)?'(du)':''}</li>`
+  ).join('');
+  const canStart = room.gameType && room.players.length>=2;
+  let body = `
+  <div class="panel">
+    ${codePlaque}
+    <ul class="player-list">
+      ${playerRows}
+      ${(!room.local && room.players.length<MAX_PLAYERS) ? `<li class="waiting">Warte auf weitere Person… (optional, 2–${MAX_PLAYERS} Personen)</li>` : ''}
+    </ul>`;
+  body += renderScoreboard();
+
+  if(isHost){
+    body += `
+    <div class="game-choice">
+      <button data-game="maumau" class="${room.gameType==='maumau'?'active':''}">🂡 Mau-Mau</button>
+      <button data-game="romme" class="${room.gameType==='romme'?'active':''}">🂭 Rommé</button>
+      <button data-game="kniffel" class="${room.gameType==='kniffel'?'active':''}">🎲 Kniffel</button>
+    </div>
+    <button class="btn btn-primary" id="btn-start" ${!canStart ? 'disabled' : ''}>Spiel starten (${room.players.length} ${room.players.length===1?'Person':'Personen'})</button>
+    ${room.players.length<2 ? `<div class="small-note">Mindestens 2 Personen nötig.</div>` : (!room.gameType ? `<div class="small-note">Wähle zuerst ein Spiel.</div>` : '')}
+    `;
+  } else {
+    body += `<div class="small-note">${room.players[0].name} wählt gerade das Spiel und startet gleich. ${room.gameType ? `Ausgewählt: <b>${room.gameType==='maumau'?'Mau-Mau':(room.gameType==='romme'?'Rommé':'Kniffel')}</b>` : ''}</div>`;
+  }
+  body += `</div>`;
+  return renderBrand('Lobby') + body;
+}
+
+function renderTurnBanner(g){
+  const mine = g.turn===mySlot;
+  const name = room.players[g.turn]?.name || 'Gegner';
+  const label = room.local ? `${name} ist dran` : (mine ? 'Du bist dran' : `${name} ist dran`);
+  return `<div class="turn-banner ${mine?'mine':'theirs'}">${label}</div>`;
+}
+
+function renderWinnerOverlay(g, standings){
+  if(g.winner===null) return '';
+  const iWon = g.winner===mySlot;
+  const name = room.players[g.winner]?.name || '';
+  let standingsHtml = '';
+  if(standings){
+    const rows = standings.slice().sort((a,b)=>b.total-a.total);
+    standingsHtml = `<ul class="player-list" style="text-align:left; margin-top:12px;">
+      ${rows.map(r=>`<li><span class="dot"></span>${escapeHtml(r.name)}<span style="margin-left:auto; font-family:'JetBrains Mono',monospace; font-weight:700;">${r.total} Pkt</span></li>`).join('')}
+    </ul>`;
+  }
+  return `<div class="overlay"><div class="modal">
+    <div class="winner-badge">${iWon ? '🏆' : '🤝'}</div>
+    <h2>${iWon ? 'Du hast gewonnen!' : name + ' hat gewonnen!'}</h2>
+    ${standingsHtml}
+    ${renderScoreboard()}
+    ${isHostNow() ? `<button class="btn btn-primary" id="btn-rematch" style="margin-top:16px;">Neue Runde</button>` : `<div class="small-note" style="margin-top:14px;">${room.players[0]?.name} kann eine neue Runde starten.</div>`}
+  </div></div>`;
+}
+
+function renderOtherPlayers(g){
+  return room.players.map((p,i)=>{
+    if(i===mySlot) return '';
+    const hand = g.hands[i];
+    const isTurn = g.turn===i && g.winner===null;
+    return `<div class="opp-row" style="${isTurn?'opacity:1;':'opacity:.6;'}">
+      <span class="opp-name">${escapeHtml(p.name)}${isTurn?' •':''}</span>
+      <div class="card-back-stack">${hand.map(()=>'<div class="card-back"></div>').slice(0,10).join('')}</div>
+      <span class="opp-name">${hand.length} Karten</span>
+    </div>`;
+  }).join('');
+}
+
+function renderMauMau(){
+  const g = room.game;
+  const myHand = g.hands[mySlot];
+  const top = mmTop(g);
+  const mine = g.turn===mySlot && g.winner===null;
+
+  let html = renderBrand('Mau-Mau');
+  html += `<div class="table">`;
+  html += renderInfoIcon('maumau');
+  html += renderTurnBanner(g);
+
+  html += renderOtherPlayers(g);
+
+  html += `<div class="mid-row">
+    <div class="stock-pile">
+      <div class="pile-label">Stapel (${g.stock.length})</div>
+      <div class="stock-card ${(!mine || g.stock.length===0 && g.discard.length<=1) ? '' : ''}" id="mm-draw">${g.pendingDraw>0 ? '+'+g.pendingDraw : '🂠'}</div>
+    </div>
+    <div class="discard-pile">
+      <div class="pile-label">Ablage</div>
+      <div style="position:relative;">
+        ${renderCard(top.id)}
+        ${g.wishSuit ? `<div class="wish-badge">${g.wishSuit}</div>` : ''}
+      </div>
+    </div>
+  </div>`;
+
+  html += `<div class="log-strip">${escapeHtml(g.log[g.log.length-1]||'')}</div>`;
+
+  html += `<div class="hand-area">
+    <div class="hand-label"><span>Deine Karten</span><span>${myHand.length}</span></div>
+    <div class="hand-scroll">
+      ${myHand.map(id=>{
+        return renderCard(id, {onclick:true, disabled:false, game:'maumau'});
+      }).join('')}
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" id="mm-draw-btn" ${!mine?'disabled':''}>${g.pendingDraw>0 ? `${g.pendingDraw} Karten ziehen`:'Karte ziehen'}</button>
+    </div>
+  </div>`;
+
+  html += `</div>`; // table
+  html += renderWinnerOverlay(g);
+
+  if(pendingBubeCard){
+    html += `<div class="overlay"><div class="modal">
+      <h3>Farbe wünschen</h3>
+      <div class="suit-pick">
+        ${SUIT_ALL.map(s=>`<button class="${SUITS_RED.includes(s)?'red':'black'}" data-wish="${s}">${s}</button>`).join('')}
+      </div>
+    </div></div>`;
+  }
+
+  return html;
+}
+
+function renderRomme(){
+  const g = room.game;
+  const myHand = g.hands[mySlot];
+  const mine = g.turn===mySlot && g.winner===null;
+  const canDraw = mine && g.phase==='draw';
+  const canAct = mine && g.phase==='meld';
+
+  let html = renderBrand('Rommé');
+  html += `<div class="table">`;
+  html += renderInfoIcon('romme');
+  html += renderTurnBanner(g);
+
+  html += renderOtherPlayers(g);
+
+  html += `<div class="mid-row">
+    <div class="stock-pile">
+      <div class="pile-label">Stapel (${g.stock.length})</div>
+      <div class="stock-card" id="rm-draw-stock">🂠</div>
+    </div>
+    <div class="discard-pile">
+      <div class="pile-label">Ablage (${g.discard.length})</div>
+      ${g.discard.length ? `<div id="rm-draw-discard">${renderCard(rmTop(g))}</div>` : `<div class="stock-card empty">–</div>`}
+    </div>
+  </div>`;
+
+  // every player's melds are valid lay-off targets once I've melded myself
+  room.players.forEach((p,i)=>{
+    if(!g.melds[i].length) return;
+    const label = i===mySlot ? 'Deine Auslagen' : `${escapeHtml(p.name)}s Auslagen`;
+    html += `<div class="meld-zone"><div class="meld-zone-title">${label}</div>`;
+    g.melds[i].forEach((m,mi)=>{
+      const clickable = canAct && selectedCards.length===1;
+      html += `<div class="meld-group ${clickable?'layoff-target':''}" data-layoff-owner="${i}" data-layoff-index="${mi}">${m.cards.map(id=>renderCard(id,{game:'romme'})).join('')}</div>`;
+    });
+    html += `</div>`;
+  });
+
+  html += `<div class="log-strip">${escapeHtml(g.log[g.log.length-1]||'')}</div>`;
+
+  html += `<div class="hand-area">
+    <div class="hand-label"><span>Deine Karten ${g.hasMelded[mySlot]?'':'(erstes Ablegen: 40+ Punkte)'}</span><span>${myHand.length}</span></div>
+    <div class="hand-scroll">
+      ${myHand.map(id=>{
+        const disabled = !canAct;
+        const sel = selectedCards.includes(id);
+        return renderCard(id, {onclick:true, disabled, selected:sel, game:'romme'});
+      }).join('')}
+    </div>
+    <div class="action-bar">
+      <button class="btn btn-secondary" id="rm-meld-btn" ${!canAct?'disabled':''}>Satz/Serie ablegen</button>
+      <button class="btn btn-secondary" id="rm-layoff-hint-btn" style="display:none;"></button>
+      <button class="btn btn-primary" id="rm-discard-btn" ${(!canAct || selectedCards.length!==1)?'disabled':''}>Karte abwerfen</button>
+    </div>
+    ${(canAct && myHand.length===0) ? `<button class="btn btn-primary" id="rm-finish-btn" style="margin-top:8px;">Ohne Abwerfen beenden</button>` : ''}
+  </div>`;
+
+  html += `</div>`; // table
+  html += renderWinnerOverlay(g);
+  return html;
+}
+
+function renderInfoIcon(gameType){
+  return `<button class="info-icon-btn" data-rules="${gameType}" title="Regeln anzeigen">ⓘ</button>`;
+}
+
+const DICE_FACES = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+
+function renderKniffel(){
+  const g = room.game;
+  const mine = g.turn===mySlot && g.winner===null;
+  const hasRolled = g.rollsLeft<3;
+  const myScores = g.scores[mySlot];
+  const myTotal = knTotal(myScores);
+
+  let html = renderBrand('Kniffel');
+  html += `<div class="table">`;
+  html += renderInfoIcon('kniffel');
+  html += renderTurnBanner(g);
+
+  // compact standings for everyone else
+  html += room.players.map((p,i)=>{
+    if(i===mySlot) return '';
+    const t = knTotal(g.scores[i]);
+    const isTurn = g.turn===i && g.winner===null;
+    return `<div class="opp-row" style="${isTurn?'opacity:1;':'opacity:.6;'}">
+      <span class="opp-name">${escapeHtml(p.name)}${isTurn?' •':''}</span>
+      <span class="opp-name">${t.total} Punkte</span>
+    </div>`;
+  }).join('');
+
+  html += `<div class="dice-row">
+    ${g.dice.map((v,i)=>`<div class="die ${g.held[i]?'held':''}" data-die="${i}">${v===0 ? '?' : DICE_FACES[v]}</div>`).join('')}
+  </div>
+  <button class="btn btn-primary" id="kn-roll-btn" ${(!mine || g.rollsLeft<=0)?'disabled':''} style="margin:10px 0 4px;">
+    ${g.rollsLeft<=0 ? 'Keine Würfe mehr – Kategorie wählen' : `Würfeln (${g.rollsLeft} übrig)`}
+  </button>
+  <div class="small-note">Würfel antippen zum Halten, bevor du erneut würfelst.</div>`;
+
+  html += `<div class="log-strip">${escapeHtml(g.log[g.log.length-1]||'')}</div>`;
+
+  html += `<div class="hand-area">
+    <div class="hand-label"><span>Deine Punkte</span><span>${myTotal.total} (${myTotal.upper}/63 oben${myTotal.bonus?' +35 Bonus':''})</span></div>
+    <ul class="kniffel-list">
+      ${KNIFFEL_CATS.map(cat=>{
+        const filled = typeof myScores[cat.key]==='number';
+        const preview = (!filled && mine && hasRolled) ? knScoreFor(cat.key, g.dice) : null;
+        const clickable = mine && hasRolled && !filled;
+        return `<li class="${clickable?'clickable':''}" ${clickable?`data-score-cat="${cat.key}"`:''}>
+          <span>${cat.label}</span>
+          <span class="kn-val">${filled ? myScores[cat.key] : (preview!==null ? `<em>${preview}</em>` : '–')}</span>
+        </li>`;
+      }).join('')}
+    </ul>
+  </div>`;
+
+  html += `</div>`; // table
+  html += renderWinnerOverlay(g, room.players.map((p,i)=>({name:p.name, total:knTotal(g.scores[i]).total})));
+  return html;
+}
+
+function renderSolitaire(){
+  const g = solGame;
+  const suitOrder = ['♠','♥','♦','♣'];
+
+  let html = renderBrand('Solitär');
+  html += `<div class="table">`;
+  html += renderInfoIcon('solitaire');
+  html += `<div class="turn-banner mine">${g.won ? 'Geschafft! 🏆' : `${g.moves} Züge`}</div>`;
+
+  html += `<div class="mid-row" style="justify-content:space-between; flex-wrap:wrap; gap:10px 8px;">
+    <div class="stock-pile">
+      <div class="pile-label">Stapel</div>
+      <div class="stock-card ${g.stock.length===0 && g.waste.length===0 ? 'empty':''}" id="sol-stock">${g.stock.length===0 ? (g.waste.length? '↻' : '–') : '🂠'}</div>
+    </div>
+    <div class="discard-pile">
+      <div class="pile-label">Abwurf</div>
+      ${g.waste.length ? `<div id="sol-waste" style="${g.selected && g.selected.type==='waste' ? 'outline:3px solid var(--accent); border-radius:12px;':''}">${renderCard(g.waste[g.waste.length-1], {game:'romme'})}</div>` : `<div class="stock-card empty">–</div>`}
+    </div>
+    <div style="display:flex; gap:6px;">
+      ${suitOrder.map(s=>{
+        const top = solTopFoundationCard(s);
+        const isSel = g.selected && g.selected.type==='foundation' && g.selected.suit===s;
+        return `<div class="foundation-slot ${isSel?'sel':''}" data-foundation="${s}">${top ? renderCard(top.id,{game:'romme'}) : `<span class="foundation-suit ${SUITS_RED.includes(s)?'red':'black'}">${s}</span>`}</div>`;
+      }).join('')}
+    </div>
+  </div>`;
+
+  html += `<div class="sol-columns">`;
+  g.tableau.forEach((pile,c)=>{
+    if(pile.length===0){
+      html += `<div class="sol-col" data-emptycol="${c}" style="height:70px;"></div>`;
+    } else {
+      html += `<div class="sol-col" style="height:${(pile.length-1)*22+72}px;">`;
+      pile.forEach((card,i)=>{
+        const isSelTop = g.selected && g.selected.type==='tableau' && g.selected.col===c && i>=g.selected.idx;
+        html += `<div class="sol-card-wrap ${isSelTop?'sol-selected':''}" style="top:${i*22}px;" data-col="${c}" data-idx="${i}">
+          ${card.faceUp ? renderCard(card.id,{game:'romme'}) : '<div class="card-back sol-back"></div>'}
+        </div>`;
+      });
+      html += `</div>`;
+    }
+  });
+  html += `</div>`;
+
+  html += `<div class="small-note" style="margin-top:14px;">Karte antippen zum Auswählen, Ziel antippen zum Ablegen.</div>`;
+
+  if(g.won){
+    html += `<div class="overlay"><div class="modal">
+      <div class="winner-badge">🏆</div>
+      <h2>Geschafft!</h2>
+      <div class="info-text" style="margin-top:6px;">Gelöst in ${g.moves} Zügen.</div>
+      <button class="btn btn-primary" id="sol-new-game" style="margin-top:16px;">Neues Spiel</button>
+    </div></div>`;
+  }
+
+  html += `</div>`; // table
+  return html;
+}
+
+function attachHandlers(){
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+  const info = $('#link-info');
+  if(info) info.onclick = (e)=>{ e.preventDefault(); showRulesInfo(); };
+  $$('.info-icon-btn').forEach(btn=>{
+    btn.onclick = (e)=>{ e.preventDefault(); showRulesInfo(btn.dataset.rules); };
+  });
+
+  if(screen==='solitaire'){
+    const stockEl = $('#sol-stock');
+    if(stockEl) stockEl.onclick = solDraw;
+    const wasteEl = $('#sol-waste');
+    if(wasteEl) wasteEl.onclick = solSelectWaste;
+    $$('[data-foundation]').forEach(el=>{
+      el.onclick = ()=> solSelectFoundation(el.dataset.foundation);
+    });
+    $$('[data-emptycol]').forEach(el=>{
+      el.onclick = ()=> solSelectEmptyTableau(parseInt(el.dataset.emptycol,10));
+    });
+    $$('.sol-card-wrap').forEach(el=>{
+      el.onclick = ()=> solSelectTableau(parseInt(el.dataset.col,10), parseInt(el.dataset.idx,10));
+    });
+    const newGameBtn = $('#sol-new-game');
+    if(newGameBtn) newGameBtn.onclick = ()=>{ initSolitaire(); render(); };
+  }
+
+  if(screen==='game' && room.gameType==='kniffel'){
+    const rollBtn = $('#kn-roll-btn');
+    if(rollBtn) rollBtn.onclick = guard(knRoll);
+    $$('[data-die]').forEach(el=>{
+      el.onclick = guard(()=> knToggleHold(parseInt(el.dataset.die,10)));
+    });
+    $$('[data-score-cat]').forEach(el=>{
+      el.onclick = guard(()=> knScore(el.dataset.scoreCat));
+    });
+    const rematch = $('#btn-rematch');
+    if(rematch) rematch.onclick = guard(backToLobbyForRematch);
+  }
+
+  if(screen==='start'){
+    const nameInput = $('#name-input');
+    if(nameInput) nameInput.oninput = e=> myName = e.target.value;
+    const createBtn = $('#btn-create');
+    if(createBtn) createBtn.onclick = guard(createRoom);
+    const joinBtn = $('#btn-join');
+    if(joinBtn) joinBtn.onclick = ()=>{ screen='join'; render(); };
+    const localBtn = $('#btn-local');
+    if(localBtn) localBtn.onclick = ()=>{ screen='local-setup'; render(); };
+    const solBtn = $('#btn-solitaire');
+    if(solBtn) solBtn.onclick = ()=>{ initSolitaire(); screen='solitaire'; render(); };
+    const showOnlineLink = $('#btn-show-online');
+    if(showOnlineLink) showOnlineLink.onclick = (e)=>{ e.preventDefault(); showOnlineOptions=true; render(); };
+  }
+  if(screen==='join'){
+    $('#name-input2').oninput = e=> myName = e.target.value;
+    $('#btn-back').onclick = ()=>{ screen='start'; render(); };
+    $('#btn-do-join').onclick = guard(()=> joinRoom($('#code-input').value));
+  }
+  if(screen==='local-setup'){
+    $$('.game-choice button[data-count]').forEach(b=>{
+      b.onclick = ()=>{
+        for(let i=0;i<localPlayerCount;i++){
+          const el = $('#local-name'+i);
+          if(el) localNames[i] = el.value;
+        }
+        localPlayerCount = parseInt(b.dataset.count,10);
+        render();
+      };
+    });
+    $('#btn-back-local').onclick = ()=>{ screen='start'; render(); };
+    $('#btn-do-local').onclick = guard(async ()=>{
+      const names = [];
+      for(let i=0;i<localPlayerCount;i++){
+        const el = $('#local-name'+i);
+        names.push(el ? el.value : '');
+      }
+      startLocalGame(names);
+    });
+  }
+  if(screen==='lobby'){
+    $$('.game-choice button').forEach(b=> b.onclick = guard(()=> chooseGame(b.dataset.game)));
+    const startBtn = $('#btn-start');
+    if(startBtn) startBtn.onclick = guard(startGame);
+  }
+  if(screen==='game' && room.local && awaitingHandoff){
+    const revealBtn = $('#btn-reveal-hand');
+    if(revealBtn) revealBtn.onclick = ()=>{
+      awaitingHandoff = false;
+      lastKnownTurn = room.game.turn;
+      render();
+    };
+  }
+  if(screen==='game' && room.gameType==='maumau'){
+    const drawBtn = $('#mm-draw-btn');
+    if(drawBtn) drawBtn.onclick = guard(mmDrawOrAccept);
+    const drawPile = $('#mm-draw');
+    if(drawPile) drawPile.onclick = guard(mmDrawOrAccept);
+    $$('.hand-scroll [data-card]').forEach(el=>{
+      el.onclick = guard(async ()=>{
+        const id = el.dataset.card;
+        const c = mmCard(id);
+        const g = room.game;
+        if(g.turn!==mySlot || g.winner!==null) return;
+        if(!mmCanPlay(id, g)){ showToast('Diese Karte passt gerade nicht.'); return; }
+        if(c.rank==='B'){ pendingBubeCard = id; render(); }
+        else await mmPlay(id);
+      });
+    });
+    $$('[data-wish]').forEach(b=>{
+      b.onclick = guard(async ()=>{
+        const suit = b.dataset.wish;
+        const card = pendingBubeCard;
+        pendingBubeCard = null;
+        await mmPlay(card, suit);
+      });
+    });
+    const rematch = $('#btn-rematch');
+    if(rematch) rematch.onclick = guard(backToLobbyForRematch);
+  }
+  if(screen==='game' && room.gameType==='romme'){
+    const stockEl = $('#rm-draw-stock');
+    if(stockEl) stockEl.onclick = guard(()=> rmDraw(false));
+    const discardEl = $('#rm-draw-discard');
+    if(discardEl) discardEl.onclick = guard(()=> rmDraw(true));
+
+    $$('.hand-scroll [data-card]').forEach(el=>{
+      el.onclick = ()=>{
+        const id = el.dataset.card;
+        const g = room.game;
+        if(g.turn!==mySlot || g.phase!=='meld' || g.winner!==null) return;
+        const i = selectedCards.indexOf(id);
+        if(i>-1) selectedCards.splice(i,1);
+        else selectedCards.push(id);
+        render();
+      };
+    });
+    const meldBtn = $('#rm-meld-btn');
+    if(meldBtn) meldBtn.onclick = guard(rmMeld);
+    const discardBtn = $('#rm-discard-btn');
+    if(discardBtn) discardBtn.onclick = guard(async ()=>{ if(selectedCards.length===1) await rmDiscard(selectedCards[0]); });
+    const finishBtn = $('#rm-finish-btn');
+    if(finishBtn) finishBtn.onclick = guard(rmFinishWithoutDiscard);
+    $$('[data-layoff-owner]').forEach(el=>{
+      el.onclick = guard(async ()=>{
+        if(selectedCards.length!==1) { showToast('Wähle zuerst genau eine Karte aus deiner Hand.'); return; }
+        await rmLayOff(parseInt(el.dataset.layoffOwner,10), parseInt(el.dataset.layoffIndex,10));
+      });
+    });
+    const rematch = $('#btn-rematch');
+    if(rematch) rematch.onclick = guard(backToLobbyForRematch);
+  }
+}
+
+function showRulesInfo(explicitType){
+  const type = explicitType || (screen==='solitaire' ? 'solitaire' : (room && room.gameType));
+  const texts = {
+    romme: `<b>Rommé (vereinfacht, 2–4 Personen):</b> Jede Person hat 13 Karten (Doppeldeck, 108 Karten). Am Zug: 1) vom Stapel oder von der Ablage ziehen, 2) optional Sätze (3–4 gleicher Wert, unterschiedliche Farbe) oder Serien (3+ Karten, gleiche Farbe, fortlaufend) auslegen – das erste Auslegen braucht 40+ Punkte, danach frei – oder einzelne Karten an bestehende Auslagen (auch von anderen) anlegen, 3) eine Karte abwerfen. Joker sind Platzhalter. Wer zuerst alle Karten los ist, gewinnt.`,
+    maumau: `<b>Mau-Mau (vereinfacht, 2–4 Personen):</b> Jede Person hat 6 Karten. Passend zu Farbe oder Wert der obersten Ablagekarte spielen. 7 = nächste Person zieht 2 (stapelbar mit weiterer 7). Ass = die direkt nächste Person setzt aus. Bube = du wünschst dir eine Farbe. Keine passende Karte? Ziehen. Wer zuerst keine Karten mehr hat, gewinnt.`,
+    solitaire: `<b>Solitär (Klondike, 1 Person):</b> 7 Spalten mit 1 bis 7 Karten, oben je eine aufgedeckt. Ziel: alle Karten sortiert nach Farbe von Ass bis König auf die vier Ass-Felder oben rechts bringen. In den Spalten Karten absteigend und farblich wechselnd (rot/schwarz) ablegen, auf leere Spalten nur ein König. Vom Stapel wird einzeln gezogen (Abwurfstapel); ist der Stapel leer, kannst du ihn neu mischen. Karte antippen zum Auswählen, Zielort antippen zum Ablegen.`,
+    kniffel: `<b>Kniffel (2–4 Personen):</b> Pro Zug bis zu 3 Würfe mit 5 Würfeln. Nach dem ersten Wurf kannst du einzelne Würfel antippen, um sie zu halten (nicht neu würfeln). Danach musst du eine noch freie Kategorie eintragen – auch wenn sie 0 Punkte bringt. Oben (Einser–Sechser): Augensumme dieser Zahl. Unten: Dreier-/Viererpasch = Summe aller Würfel bei 3/4 Gleichen, Full House = 25, Kleine Straße = 30, Große Straße = 40, Kniffel (5 Gleiche) = 50, Chance = Summe aller Würfel. Bonus: +35, wenn die oberen Kategorien zusammen 63 oder mehr ergeben. Wer am Ende (alle 13 Kategorien gefüllt) die meisten Punkte hat, gewinnt.`
+  };
+  const text = texts[type] || `Wähle zuerst ein Spiel.`;
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay';
+  overlay.innerHTML = `<div class="modal"><h3>Regeln</h3><p class="info-text" style="margin-top:12px; text-align:left;">${text}</p><button class="btn btn-primary" style="margin-top:16px;" id="close-info">Verstanden</button></div>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector('#close-info').onclick = ()=> overlay.remove();
+  overlay.onclick = (e)=>{ if(e.target===overlay) overlay.remove(); };
+}
+
+/* ============================= INIT ============================= */
+render();
+</script>
+</body>
+</html>
